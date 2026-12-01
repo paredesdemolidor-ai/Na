@@ -5,16 +5,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o -q RobloxBooster.zip
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: "8.7" }
       - run: gradle assembleDebug --no-daemon
-        working-directory: RobloxBooster
       - uses: actions/upload-artifact@v4
         with:
           name: APKs
           path: |
-            RobloxBooster/app/build/outputs/apk/debug/*.apk
-            RobloxBooster/netlab/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/debug/*.apk
+            netlab/build/outputs/apk/debug/*.apk
