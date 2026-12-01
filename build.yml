@@ -1,0 +1,38 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descompactar o zip (se ainda não tiver sido extraído) e achar o projeto
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            ZIP=$(find . -maxdepth 1 -iname "*.zip" | head -n1)
+            if [ -n "$ZIP" ]; then
+              echo "Descompactando $ZIP"
+              unzip -o -q "$ZIP"
+            fi
+          fi
+          DIR=$(find . -maxdepth 3 -name "settings.gradle.kts" | head -n1 | xargs dirname)
+          if [ -z "$DIR" ]; then
+            echo "Não achei nenhum settings.gradle.kts no repositório."
+            find . -maxdepth 3
+            exit 1
+          fi
+          echo "Projeto encontrado em: $DIR"
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v3
+        with: { gradle-version: "8.7" }
+      - run: gradle assembleDebug --no-daemon
+        working-directory: ${{ env.DIR }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APKs
+          path: |
+            **/app/build/outputs/apk/debug/*.apk
+            **/netlab/build/outputs/apk/debug/*.apk
